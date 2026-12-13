@@ -3,12 +3,12 @@
   "version": "1.0.0",
   "private": true,
   "description": "Japanese restaurant point-of-sale demo with Express and MySQL",
-  "main": "server.js",
+  "main": "backend/server.js",
   "scripts": {
-    "start": "node server.js",
-    "dev": "node --watch server.js",
-    "seed:users": "node scripts/seed-users.js",
-    "seed:images": "node scripts/seed-images.js"
+    "start": "node backend/server.js",
+    "dev": "node --watch backend/server.js",
+    "seed:users": "node backend/scripts/seed-users.js",
+    "seed:images": "node backend/scripts/seed-images.js"
   },
   "dependencies": {
     "bcryptjs": "^2.4.3",

@@ -1,5 +1,5 @@
-require('dotenv').config();
 const path = require('path');
+require('dotenv').config({ path: path.resolve(__dirname, '..', '.env') });
 const crypto = require('crypto');
 const bcrypt = require('bcryptjs');
 const express = require('express');
@@ -27,7 +27,7 @@ app.use(session({
   cookie: { httpOnly: true, sameSite: 'lax', secure: false, maxAge: 8 * 60 * 60 * 1000 }
 }));
 
-const publicDirectory = path.join(__dirname, 'public');
+const publicDirectory = path.resolve(__dirname, '..', 'public');
 app.use(express.static(publicDirectory));
 
 function sendError(res, status, message) {

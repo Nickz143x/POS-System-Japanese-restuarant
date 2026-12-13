@@ -10,7 +10,7 @@ A web-based, JavaScript point-of-sale demo for a Japanese restaurant, using a Yo
 ## Setup with XAMPP
 
 1. Start **MySQL** in the XAMPP Control Panel.
-2. Open phpMyAdmin at `http://localhost/phpmyadmin`, import `schema.sql`, or run its contents in the SQL tab. It creates the `japanese_restaurant_pos` database, sample menu, and dining-room tables.
+2. Open phpMyAdmin at `http://localhost/phpmyadmin`, import `database/schema.sql`, or run its contents in the SQL tab. It creates the `japanese_restaurant_pos` database, sample menu, and dining-room tables.
 3. Copy `.env.example` to `.env`. For a standard XAMPP install, the defaults work when MySQL's `root` account has no password. Change `DB_PASSWORD` if yours differs, and set a private `SESSION_SECRET`.
 4. From this folder, run:
 
@@ -42,7 +42,7 @@ Change these passwords before using the app beyond a local classroom demo.
 
 ## Database structure
 
-`schema.sql` is the complete database setup:
+`database/schema.sql` is the complete database setup:
 
 - `app_settings` — store identity, currency, VAT rate, and Senior/PWD discount rate.
 - `users` — usernames, bcrypt password hashes, role, and enabled status.
@@ -56,4 +56,12 @@ Uploaded product photos are stored as binary data in `products.image_data` with 
 
 ### Updating an existing installation
 
-If you already imported the earlier version of `schema.sql`, run `migration_v2.sql` once in phpMyAdmin's SQL tab to add dining tables, discount/receipt fields, and photo storage. Then run `npm.cmd run seed:images` to store the sample photos locally in MySQL. Do not run that migration again after it succeeds. Fresh installations should import the updated `schema.sql` only.
+If you already imported the earlier version of `schema.sql`, run `database/migration_v2.sql` once in phpMyAdmin's SQL tab to add dining tables, discount/receipt fields, and photo storage. Then run `npm.cmd run seed:images` to store the sample photos locally in MySQL. Do not run that migration again after it succeeds. Fresh installations should import `database/schema.sql` only.
+
+## Project folders
+
+- `backend/` — Express API, MySQL connection, and database seed scripts.
+- `database/` — MySQL schema and one-time migration scripts.
+- `public/` — browser UI (HTML, CSS, and JavaScript).
+- `package.json` — project commands and dependencies.
+- `.env` — local database connection settings; copy from `.env.example`.
