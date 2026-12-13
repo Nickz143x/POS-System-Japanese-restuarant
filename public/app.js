@@ -291,7 +291,7 @@ function drawProductCards() {
   const products = getVisibleProducts();
   grid.innerHTML = products.length ? products.map((product) => `
     <article class="product-card">
-      <div class="product-image">${productImageSource(product) ? `<img src="${escapeHtml(productImageSource(product))}" alt="${escapeHtml(product.name)}" loading="lazy" onerror="this.style.display='none'">` : '<span class="image-placeholder">No photo</span>'}<span class="stock-badge ${product.stock < 6 ? 'low' : ''}">${product.stock} left</span></div>
+      <div class="product-image">${productImageSource(product) ? `<img src="${escapeHtml(productImageSource(product))}" alt="${escapeHtml(product.name)}" loading="lazy" data-hide-on-error>` : '<span class="image-placeholder">No photo</span>'}<span class="stock-badge ${product.stock < 6 ? 'low' : ''}">${product.stock} left</span></div>
       <div class="product-info">
         <div class="product-category">${escapeHtml(product.category)}</div>
         <h3 class="product-name">${escapeHtml(product.name)}</h3>
@@ -299,12 +299,21 @@ function drawProductCards() {
         <div class="product-bottom"><span class="product-price">${money(product.price)}</span><button class="add-button" data-add="${product.id}" aria-label="Add ${escapeHtml(product.name)}" ${product.stock < 1 ? 'disabled' : ''}>+</button></div>
       </div>
     </article>`).join('') : '<div class="empty-state">No menu items match your search.</div>';
+  hideUnavailableImages(grid);
   grid.querySelectorAll('[data-add]').forEach((button) => button.addEventListener('click', () => addToCart(Number(button.dataset.add))));
 }
 
 function productImageSource(product) {
   if (product.hasImage) return `/api/products/${product.id}/image`;
   return product.imageUrl || '';
+}
+
+function hideUnavailableImages(container) {
+  container.querySelectorAll('[data-hide-on-error]').forEach((image) => {
+    image.addEventListener('error', () => {
+      image.style.display = 'none';
+    }, { once: true });
+  });
 }
 
 function addToCart(id) {
@@ -486,7 +495,7 @@ function renderProducts() {
       <table><thead><tr><th>Product</th><th>Category</th><th>Price</th><th>Stock</th><th>Status</th><th>Actions</th></tr></thead>
       <tbody>${products.length ? products.map((product) => `
         <tr>
-          <td><div class="table-product">${productImageSource(product) ? `<img class="table-thumb" src="${escapeHtml(productImageSource(product))}" alt="" onerror="this.style.display='none'">` : '<span class="table-thumb table-placeholder">◈</span>'}<div><strong>${escapeHtml(product.name)}</strong><div class="table-description">${escapeHtml(product.description)}</div></div></div></td>
+          <td><div class="table-product">${productImageSource(product) ? `<img class="table-thumb" src="${escapeHtml(productImageSource(product))}" alt="" data-hide-on-error>` : '<span class="table-thumb table-placeholder">◈</span>'}<div><strong>${escapeHtml(product.name)}</strong><div class="table-description">${escapeHtml(product.description)}</div></div></div></td>
           <td>${escapeHtml(product.category)}</td><td>${money(product.price)}</td><td>${product.stock}</td>
           <td>${product.isArchived ? '<span class="archived-pill">Archived</span>' : '<span style="color:#43805a">Active</span>'}</td>
           <td><div class="table-actions">${product.isArchived
@@ -494,6 +503,7 @@ function renderProducts() {
             : `<button class="small-button" data-edit="${product.id}">Edit</button><button class="small-button archive" data-archive="${product.id}">Archive</button>`}</div></td>
         </tr>`).join('') : '<tr><td class="empty-table" colspan="6">No products found.</td></tr>'}</tbody></table>
     </div>`;
+  hideUnavailableImages(content);
   document.querySelector('#new-product').addEventListener('click', () => openProductForm());
   document.querySelector('#archived-toggle').addEventListener('change', async (event) => {
     state.includeArchived = event.target.checked;
